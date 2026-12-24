@@ -93,13 +93,6 @@ struct _version
 };
 typedef struct _version version_t;
 
-struct _extensions
-{
-    int has_cl_khr_fp64;
-    int has_cl_khr_fp16;
-};
-typedef struct _extensions extensions_t;
-
 // Compare two versions, return -1 (the first is lesser), 0 (equal), 1 (the
 // first is greater).
 int vercmp(version_t a, version_t b)
@@ -1049,44 +1042,6 @@ int parseVersion(char const* str, version_t* version)
     return rc;
 }
 
-int parseExtensions(char const* str, extensions_t* extensions)
-{
-    char const* begin = NULL;
-    char const* space = NULL;
-    size_t length = 0;
-
-    memset(extensions, 0, sizeof(extensions_t));
-
-    begin = str;
-    while (begin[0] != 0)
-    {
-        space = strchr(begin, ' '); // Find space position.
-        if (space != NULL)
-        { // Calculate length of word.
-            length = space - begin;
-        }
-        else
-        {
-            length = strlen(begin);
-        }
-        if (strncmp(begin, "cl_khr_fp64", length) == 0)
-        {
-            extensions->has_cl_khr_fp64 = 1;
-        }
-        if (strncmp(begin, "cl_khr_fp16", length) == 0)
-        {
-            extensions->has_cl_khr_fp16 = 1;
-        }
-        begin += length; // Skip word.
-        if (begin[0] == ' ')
-        { // Skip space, if any.
-            begin += 1;
-        }
-    }
-
-    return 0;
-}
-
 int getConfigInfos(cl_device_id device)
 {
     int total_errors = 0;
@@ -1094,7 +1049,6 @@ int getConfigInfos(cl_device_id device)
     version_t version = { 0, 0 }; // Version of the device. Will get real value
                                   // on the first loop iteration.
     version_t const ver11 = { 1, 1 }; // Version 1.1.
-    extensions_t extensions = { 0 };
     int get; // Boolean flag: true = get property, false = skip it.
     int err;
     for (onConfigInfo = 0;
@@ -1114,13 +1068,13 @@ int getConfigInfos(cl_device_id device)
             // version 1.1, we have to check doubles are sopported. In
             // OpenCL 1.2 CL_DEVICE_DOUBLE_FP_CONFIG should be reported
             // unconditionally.
-            get = extensions.has_cl_khr_fp64;
+            get = is_extension_available(device, "cl_khr_fp64");
         };
         if (info.opcode == CL_DEVICE_HALF_FP_CONFIG)
         {
             // CL_DEVICE_HALF_FP_CONFIG should be reported only when cl_khr_fp16
             // extension is available
-            get = extensions.has_cl_khr_fp16;
+            get = is_extension_available(device, "cl_khr_fp16");
         };
         if (get)
         {
@@ -1131,16 +1085,6 @@ int getConfigInfos(cl_device_id device)
                 if (info.opcode == CL_DEVICE_VERSION)
                 {
                     err = parseVersion(info.config.string, &version);
-                    if (err)
-                    {
-                        total_errors++;
-                        free(info.config.string);
-                        break;
-                    }
-                }
-                else if (info.opcode == CL_DEVICE_EXTENSIONS)
-                {
-                    err = parseExtensions(info.config.string, &extensions);
                     if (err)
                     {
                         total_errors++;
