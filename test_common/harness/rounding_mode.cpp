@@ -232,7 +232,7 @@ void *FlushToZero(void)
 #elif defined(__mips__)
     fpa_bissr(FPA_CSR_FS);
     return NULL;
-#elif defined(__riscv)
+#elif defined(__riscv) || defined(__loongarch__)
     return NULL;
 #else
 #error Unknown arch
@@ -269,7 +269,7 @@ void UnFlushToZero(void *p)
     _FPU_SETCW(flags);
 #elif defined(__mips__)
     fpa_bicsr(FPA_CSR_FS);
-#elif defined(__riscv)
+#elif defined(__riscv) || defined(__loongarch__)
     return;
 #else
 #error Unknown arch

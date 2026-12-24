@@ -107,6 +107,8 @@ elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "i686.*|i386.*|x86.*")
     set(CLConform_TARGET_ARCH x86)
 elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "riscv.*")
     set(CLConform_TARGET_ARCH RISCV)
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "loongarch.*")
+    set(CLConform_TARGET_ARCH LOONGARCH)
 endif()
 
 if(NOT DEFINED CLConform_TARGET_ARCH)

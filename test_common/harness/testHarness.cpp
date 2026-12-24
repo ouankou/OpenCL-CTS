@@ -1543,6 +1543,8 @@ void PrintArch(void)
     vlog("ARCH:\tmips\n");
 #elif defined(__riscv)
     vlog("ARCH:\tRISC-V\n");
+#elif defined(__loongarch__)
+    vlog("ARCH:\tLoongArch\n");
 #else
 #error unknown arch
 #endif
